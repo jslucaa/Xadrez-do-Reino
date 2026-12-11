@@ -1,0 +1,14 @@
+{
+  "name": "xadrez-do-reino",
+  "version": "1.0.0",
+  "description": "Xadrez medieval no navegador, contra a CPU ou online.",
+  "main": "server/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/regras.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

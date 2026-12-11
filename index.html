@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xadrez do Reino</title>
+<link rel="stylesheet" href="css/fonte.css">
+<link rel="stylesheet" href="css/style.css">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="col">
+    <div id="palco">
+      <canvas id="cena" width="1344" height="756" aria-label="Tabuleiro de xadrez em uma vila medieval. Use o tabuleiro menor para jogar com mais precisão."></canvas>
+      <div id="periodo">Manhã</div>
+      <div id="titulo">Xadrez do Reino</div>
+      <div id="faixa" role="status" hidden></div>
+      <div id="carregando">Preparando o reino…</div>
+      <div id="promo" hidden><div>Promover o peão a</div><div class="seg"><button data-p="5">Dama</button><button data-p="4">Torre</button><button data-p="3">Bispo</button><button data-p="2">Cavalo</button></div></div>
+    </div>
+    <div class="barra">
+      <div class="seg" id="periodos" role="group" aria-label="Período do dia">
+        <button data-v="-1" aria-pressed="true">O tempo passa</button><button data-v="0" aria-pressed="false">Manhã</button><button data-v="1" aria-pressed="false">Tarde</button><button data-v="2" aria-pressed="false">Fim de tarde</button><button data-v="3" aria-pressed="false">Noite</button>
+      </div>
+      <div class="seg"><button id="bmus" aria-pressed="true">Música: ligada</button><button id="bsfx" aria-pressed="true">Efeitos: ligados</button><button id="btela">Tela cheia</button></div>
+    </div>
+  </div>
+  <aside>
+    <div id="menu" hidden>
+      <h2>Reúna os exércitos</h2>
+      <h3>Adversário</h3>
+      <div class="seg" id="gadv"><button data-v="cpu">Computador</button><button data-v="online">Online</button><button data-v="local">Mesma tela</button></div>
+      <div id="gnivel"><h3>Força do computador</h3><div class="seg" id="ggnivel"><button data-v="1">Fácil</button><button data-v="2">Médio</button><button data-v="3">Difícil</button></div></div>
+      <h3>Modo</h3>
+      <div class="seg" id="gmodo"><button data-v="iniciante">Iniciante</button><button data-v="profissional">Profissional</button></div>
+      <p class="nota">Iniciante mostra os lances possíveis e sugere jogadas. Profissional não dá nenhuma ajuda.</p>
+      <h3>Suas peças</h3>
+      <div class="seg" id="gcor"><button data-v="w">Claras</button><button data-v="b">Escuras</button></div>
+      <button class="principal" id="bcomeca">Começar partida</button>
+      <div id="gonline">
+        <button class="principal" id="bcria">Criar sala</button>
+        <h3>Ou entre na sala de outra pessoa</h3>
+        <div class="seg"><input id="codigo" maxlength="5" placeholder="Código" aria-label="Código da sala" autocomplete="off"><button id="bentra">Entrar</button></div>
+      </div>
+      <p id="aviso" role="alert"></p>
+    </div>
+    <div id="espera" hidden>
+      <h2>Aguardando o adversário</h2>
+      <p>Passe este código para a outra pessoa. A partida começa quando ela entrar.</p>
+      <div id="codigoGrande"></div>
+      <div class="seg"><button id="bcopia">Copiar código</button><button id="bcancela">Cancelar</button></div>
+    </div>
+    <div id="jogo" hidden>
+      <p id="status" role="status"></p>
+      <canvas id="mini" width="800" height="800" aria-label="Tabuleiro visto de cima"></canvas>
+      <div id="selinfo"></div>
+      <div id="dica" hidden></div>
+      <ol id="lances"></ol>
+      <div class="seg"><button id="bdica">Ocultar sugestões</button><button id="bvolta">Desfazer lance</button><button id="bdesiste">Desistir</button><button id="bnova">Nova partida</button></div>
+      <p id="codsala"></p>
+    </div>
+  </aside>
+</div>
+<script src="js/assets.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
