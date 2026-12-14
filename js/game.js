@@ -18,20 +18,29 @@ function novaPosicao(){
   for(let f=0;f<8;f++){ ids[f]='w'+(8+f); ids[8+f]='w'+f; ids[48+f]='b'+f; ids[56+f]='b'+(8+f); }
 }
 function prepara(){
+  const perdidas=Cena.levadas();
   versao++; novaPosicao(); sel=-1; legais=[]; dica=null; fila=[]; promoPendente=null; fimTexto=''; alvoDrama=0; atacante=null;
   Cena.limpa(); Cena.jogador=cfg.cor;
   for(let s=0;s<64;s++) if(ids[s]) Cena.cria(ids[s],LETRA[Math.abs(S.b[s])]);
-  Som.sombrio(false); $('promo').hidden=true; $('faixa').hidden=true;
+  perdidas.forEach(id=>Cena.ocultar(id));
+  Som.sombrio(false); Som.festa(false); $('promo').hidden=true; $('faixa').hidden=true;
   Object.assign(Cena.marcas,{sel:-1,destinos:[],dica:null,ultimo:null,xeque:-1});
 }
 function comeca(){
-  prepara(); estado='entrada'; mostraPainel('jogo'); Som.init(); Som.entrada();
-  let ordem=0;
-  for(const s of [3,4,2,5,1,6,0,7,11,12,10,13,9,14,8,15,59,60,58,61,57,62,56,63,51,52,50,53,49,54,48,55]){
-    Cena.envia(ids[s],s,{atraso:0.3+(ordem%16)*0.22,dur:2.2+Math.random()*0.5});
-    ordem++;
-  }
-  [0.4,1.2,2.0,2.8,3.6].forEach((d,i)=>Som.passo('pnpkp'[i],d));
+  prepara(); mostraPainel('jogo'); Som.init();
+  const v=versao, perdidas=Cena.levadas();
+  const marcha=()=>{
+    estado='entrada'; Som.entrada();
+    let ordem=0;
+    for(const s of [3,4,2,5,1,6,0,7,11,12,10,13,9,14,8,15,59,60,58,61,57,62,56,63,51,52,50,53,49,54,48,55]){
+      Cena.envia(ids[s],s,{atraso:0.3+(ordem%16)*0.22,dur:2.2+Math.random()*0.5});
+      ordem++;
+    }
+    [0.4,1.2,2.0,2.8,3.6].forEach((d,i)=>Som.passo('pnpkp'[i],d));
+    atualiza();
+  };
+  if(perdidas.length){ estado='trazendo'; Cena.anjoTraz(perdidas,()=>{ if(v===versao&&estado==='trazendo') marcha(); }); }
+  else marcha();
   atualiza();
 }
 const minhaVez=()=>estado==='jogo'&&!fila.length&&(cfg.adv==='local'||(S.turn===1?'w':'b')===cfg.cor);
@@ -57,7 +66,7 @@ function aplica(m){
     if(v===versao) aposLance();
   }});
   // a peça capturada sai quando o atacante chega, mesmo que outro lance venha em seguida
-  if(vitima) Cena.envia(vitima,-1,{atraso:chega+0.1,aoSair:()=>Som.captura()});
+  if(vitima) Cena.capturada(vitima,capSq,chega+0.1);
   atualiza();
 }
 const E_tipo=l=>LETRA.indexOf(l);
@@ -83,6 +92,7 @@ function termina(fim){
   fimTexto=fim.venceu?`${fim.texto}. Vitória das peças ${NOMECOR[fim.venceu]}.`:fim.texto+'.';
   if(fim.venceu){ atacante=fim.venceu; alvoDrama=1; Som.sombrio(false); Som.fim(ganhei); } else { alvoDrama=0; Som.sombrio(false); }
   $('faixa').textContent=fimTexto; $('faixa').hidden=false;
+  if(fim.venceu){ const v=versao, lado=fim.venceu===Cena.jogador?'esq':'dir'; Cena.ceifadorFim(()=>{ if(v===versao&&estado==='fim'){ alvoDrama=0; atacante=null; Cena.marcas.xeque=-1; Cena.festa(lado); Som.festa(true); } }); }
   atualiza();
 }
 function proximo(){
@@ -197,7 +207,8 @@ function atualiza(){
   m.dica=ini&&mostraDica&&dica&&sel<0?[dica.from,dica.to]:null;
   if(estado==='menu') return;
   let st;
-  if(estado==='entrada') st='As peças marcham para o campo…';
+  if(estado==='trazendo') st='O anjo devolve as peças perdidas…';
+  else if(estado==='entrada') st='As peças marcham para o campo…';
   else if(estado==='fim') st=fimTexto;
   else {
     const c=corTurno(), xq=E.inCheck(S)&&estado==='jogo';
@@ -239,7 +250,7 @@ $('bnova').addEventListener('click',menu);
 $('bcancela').addEventListener('click',menu);
 $('bdica').addEventListener('click',()=>{ mostraDica=!mostraDica; if(mostraDica&&!dica) proximo(); atualiza(); });
 $('bvolta').addEventListener('click',()=>{
-  if(!hist.length||estado==='entrada'||estado==='andando') return;
+  if(!hist.length||estado==='entrada'||estado==='andando'||estado==='trazendo') return;
   versao++;
   let h;
   do{ h=hist.pop(); lances.pop(); chaves.pop(); } while(hist.length&&cfg.adv==='cpu'&&(h.S.turn===1?'w':'b')!==cfg.cor);
@@ -248,6 +259,7 @@ $('bvolta').addEventListener('click',()=>{
   ids.forEach((id,s)=>{ if(id){ Cena.pecas.get(id).tipo=h.tipos[s]; if(Cena.pecas.get(id).casa!==s) Cena.envia(id,s); } });
   for(const p of Cena.pecas.values()) if(!vivos.has(p.id)&&p.casa>=0) Cena.envia(p.id,-1);
   const xq=E.inCheck(S); alvoDrama=xq?1:0; Cena.marcas.xeque=xq?E.kingSq(S.b,S.turn):-1; if(xq) atacante=S.turn===1?'b':'w'; Som.sombrio(xq);
+  Som.festa(false); Cena.festaPara(); Cena.ceifadorLiga(); Cena.anjo(); Som.anjo();
   atualiza(); proximo();
 });
 let confirma=0;
@@ -255,7 +267,7 @@ $('bdesiste').addEventListener('click',()=>{
   const b=$('bdesiste');
   if(!confirma){ b.textContent='Confirmar desistência'; confirma=setTimeout(()=>{confirma=0;b.textContent='Desistir';},3000); return; }
   clearTimeout(confirma); confirma=0; b.textContent='Desistir';
-  if(estado==='fim') return;
+  if(estado==='fim'||estado==='trazendo') return;
   const quem=cfg.adv==='local'?corTurno():cfg.cor, venceu=quem==='w'?'b':'w';
   versao++; if(sala) envia({fim:{venceu}});
   termina({venceu,texto:'Desistência'});
@@ -340,7 +352,7 @@ function quadro(agora){
   if(periodoFixo<0&&alvoDrama===0&&drama===0) fase=(fase+dt/75)%4; // o relógio para durante o xeque
   const ind=Cena.desenha(dt,{fase,drama,atacante});
   if(ind!==ultimoPeriodo){ ultimoPeriodo=ind; $('periodo').textContent=Cena.PERIODOS[ind].nome; }
-  if(estado==='entrada'&&!Cena.movendo()){ estado='jogo'; atualiza(); proximo(); }
+  if(estado==='entrada'&&!Cena.movendo()){ estado='jogo'; Cena.ceifadorLiga(); atualiza(); proximo(); }
   if(sala) sincroniza();
   desenhaMini();
   requestAnimationFrame(quadro);

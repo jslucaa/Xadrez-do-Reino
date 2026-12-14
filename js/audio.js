@@ -106,10 +106,55 @@ const Som=(()=>{
     const seq=vitoria?[62,66,69,74,69,74]:[62,60,58,57,53,50];
     seq.forEach((m,i)=>{ const d=i===5?2:0.35; tone('sawtooth',hz(m),t+i*0.3,d,0.13,sfx,{a:0.04,lp:1600,wet:true}); tone('triangle',hz(m-12),t+i*0.3,d,0.1,sfx); drum(t+i*0.3,0.3,sfx); });
   }
+
+  /* Ceifador: sopro grave, rajada e estalo. */
+  function ceifador(){
+    if(!ac) return; const t=ac.currentTime;
+    noise(t,1.2,0.5,300,'bandpass',2); noise(t+0.5,1.4,0.3,900,'bandpass',1.5);
+    tone('sawtooth',hz(31),t,2.4,0.14,sfx,{a:0.5,lp:260,wet:true}); tone('sawtooth',hz(32)*1.01,t,2.4,0.1,sfx,{a:0.6,lp:240});
+    tone('square',2400,t+1.0,0.25,0.06,sfx,{to:120,wet:true}); noise(t+1.0,0.3,0.5,5000,'highpass'); trovao(0.45);
+  }
+  /* Anjo: coro sustentado ("paz") com brilhos de sinos. */
+  function anjo(){
+    if(!ac) return; const t=ac.currentTime+0.05;
+    [50,57,62,66,69,74,78].forEach((m,i)=>{
+      tone('sawtooth',hz(m),t+i*0.12,4.8,0.045,sfx,{a:1.5,vib:true,lp:1300,wet:true});
+      tone('sine',hz(m+12),t+i*0.12,4.8,0.03,sfx,{a:1.8,vib:true,wet:true});
+    });
+    [86,90,93,98,93,90,86,81].forEach((m,i)=>tone('sine',hz(m),t+1.2+i*0.36,1.6,0.05,sfx,{wet:true,a:0.005}));
+  }
+  /* Festa do fim da partida: giga alegre em ré, em laço, até começar outra. */
+  let festaSom=null;
+  function festa(ligar){
+    if(!ac) return;
+    if(ligar&&!festaSom){
+      paraEntrada();
+      const g=ac.createGain(); g.gain.setValueAtTime(0.0001,ac.currentTime); g.gain.linearRampToValueAtTime(1,ac.currentTime+1); g.connect(mus);
+      const A=[74,78,81,78,74,78, 76,79,83,79,76,79, 74,78,81,78,74,78, 73,76,81,76,73,0];
+      const B=[81,0,81,79,78,76, 78,0,78,76,74,73, 76,79,83,81,79,76, 74,0,74,0,74,0];
+      const mel=A.concat(B), raiz=[50,45,50,45,45,50,45,50];
+      let next=ac.currentTime+0.1, i=0; const e=0.17;
+      const sched=()=>{
+        while(next<ac.currentTime+1.2){
+          const p=i%48, bar=Math.floor(p/6), st=p%6, r=raiz[bar];
+          const m=mel[p]; if(m) flute(m,next,e*1.6,0.17,g), tone('triangle',hz(m-12),next,e*1.2,0.06,g);
+          if(st===0||st===3){ const c=st===0?[r,r+7,r+12]:[r+12,r+7]; c.forEach((x,j)=>lute(x+(st?12:0),next+j*0.02,e*2.4,0.1,g)); drum(next,st?0.16:0.32,g); }
+          if(st===2||st===5) noise(next,0.05,0.1,7000,'highpass',1,g);
+          if(st===0&&bar%2===0){ tone('sawtooth',hz(38),next,e*12,0.05,g,{a:0.2,lp:500}); tone('sawtooth',hz(45),next,e*12,0.035,g,{a:0.2,lp:500}); }
+          next+=e; i++;
+        }
+      };
+      sched(); festaSom={g,id:setInterval(sched,250)};
+    } else if(!ligar&&festaSom){
+      clearInterval(festaSom.id); const g=festaSom.g; festaSom=null;
+      g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value,ac.currentTime); g.gain.linearRampToValueAtTime(0.0001,ac.currentTime+1.2);
+      setTimeout(()=>g.disconnect(),2500);
+    }
+  }
   function alterna(qual){
     on[qual]=!on[qual];
     if(ac) (qual==='musica'?mus:sfx).gain.setTargetAtTime(on[qual]?(qual==='musica'?0.55:0.8):0,ac.currentTime,0.05);
     return on[qual];
   }
-  return {init,entrada,sombrio,passo,captura,xeque,trovao,fim,alterna,on};
+  return {init,entrada,sombrio,passo,captura,xeque,trovao,fim,ceifador,anjo,festa,alterna,on};
 })();
