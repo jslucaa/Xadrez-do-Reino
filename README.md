@@ -52,3 +52,10 @@ As partidas online ficam na memória do servidor e se perdem quando ele reinicia
 Fonte [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp), de Wojciech Kalinowski, sob a licença SIL Open Font License (`assets/fonts/OFL.txt`).
 
 Este repositório ainda não tem uma licença própria. Sem ela, outras pessoas podem ver o código, mas não ganham permissão para reutilizá-lo.
+
+## Personagens e efeitos extras
+
+- **Ceifador**: aparece voando, com fumaça negra e raios roxos, sempre que uma peça é capturada.
+- **Anjo**: aparece com luz branca e coro suave somente ao usar "Desfazer lance".
+- **Festa**: ao fim da partida, aldeões e músicos comemoram ao lado do vencedor; os de costas aparecem nas janelas. A música festiva toca até começar outra partida.
+- Imagens em `assets/img/extras/` (substitua mantendo o nome) e registradas em `js/assets.js`.
