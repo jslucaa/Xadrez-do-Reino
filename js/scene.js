@@ -320,7 +320,12 @@ const Cena=(()=>{
     for(const pt of cfg[tipo]) if(pt[5]==='t') peca(pt);
     for(const [id,px,py,,tp] of co.partes){
       const sp=ASSETS.extras[id], im=img[id]; if(!im) continue;
-      if(tp==='v') tecidoVento(c,im,sp,ox+px*k,oy+py*k,k,t,{amp:24,ini:0.12,seed:vista*1.7,vento:-0.8});
+      if(tp==='v'){   // vestido em 3 camadas da mesma imagem: trás vai para um lado, frente para o outro, meio fica parado
+        const W={ini:0.1,seed:vista*1.7,vento:-0.8};
+        c.save(); try{ c.filter='brightness(0.78)'; }catch(e){} tecidoVento(c,im,sp,ox+px*k,oy+py*k,k,t,{...W,amp:22,inv:true}); c.restore();
+        c.drawImage(im,ox+px*k,oy+py*k,sp.w*k,sp.h*k);
+        c.save(); c.globalAlpha*=0.92; tecidoVento(c,im,sp,ox+px*k,oy+py*k,k,t,{...W,amp:19}); c.restore();
+      }
       else c.drawImage(im,ox+px*k,oy+py*k,sp.w*k,sp.h*k);
     }
     for(const pt of cfg[tipo]) if(pt[5]==='f') peca(pt);
