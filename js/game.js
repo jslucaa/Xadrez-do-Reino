@@ -220,7 +220,7 @@ function atualiza(){
   $('dica').hidden=!(ini&&mostraDica&&estado==='jogo'&&minhaVez());
   if(!$('dica').hidden) $('dica').textContent=dica?`Sugestão: ${NOME[Math.abs(S.b[dica.from])]} ${casaNome(dica.from)} → ${casaNome(dica.to)}, porque ${motivo(dica)}.`:'Pensando em uma sugestão…';
   $('bdica').hidden=!ini; $('bdica').textContent=mostraDica?'Ocultar sugestões':'Mostrar sugestões';
-  $('bvolta').hidden=!ini||cfg.adv==='online';
+  $('bvolta').hidden=!ini||cfg.adv==='online'; $('fvolta').hidden=$('bvolta').hidden; $('fnova').hidden=cfg.adv==='online'||estado==='menu';
   $('bdesiste').hidden=estado==='fim';
   const ol=$('lances'); ol.textContent='';
   for(let i=0;i<lances.length;i+=2){ const li=document.createElement('li'); li.textContent=lances[i].texto+(lances[i+1]?'   '+lances[i+1].texto:''); ol.appendChild(li); }
@@ -247,6 +247,8 @@ for(const [id,q,nome] of [['bmus','musica','Música'],['bsfx','efeitos','Efeitos
 $('btela').addEventListener('click',()=>{ const el=$('palco'); if(document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.().catch(()=>{}); });
 $('bcomeca').addEventListener('click',()=>{ sai(); comeca(); });
 $('bnova').addEventListener('click',menu);
+$('fvolta').addEventListener('click',()=>$('bvolta').click());
+$('fnova').addEventListener('click',()=>{ sai(); comeca(); });
 $('bcancela').addEventListener('click',menu);
 $('bdica').addEventListener('click',()=>{ mostraDica=!mostraDica; if(mostraDica&&!dica) proximo(); atualiza(); });
 $('bvolta').addEventListener('click',()=>{
