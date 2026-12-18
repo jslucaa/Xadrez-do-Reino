@@ -8,7 +8,10 @@ body{background:var(--fundo);color:var(--texto);font:16px/1.45 var(--fonte)}
   display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;max-width:1700px;margin:0 auto;align-items:start}
 #palco{position:relative;border:1px solid var(--linha);background:#000;line-height:0}
 #cena{width:100%;height:auto;aspect-ratio:16/9;display:block;touch-action:manipulation;cursor:pointer}
+#atalhos{display:none}
 #palco:fullscreen{display:grid;place-items:center}
+#palco:fullscreen #atalhos{display:flex;position:absolute;right:12px;top:10px;gap:6px;line-height:1;z-index:5}
+#atalhos button{font-size:13px;padding:6px 9px;background:rgba(15,12,8,.72)}
 #palco:fullscreen #cena{max-height:100vh;object-fit:contain;width:min(100vw,177.78vh)}
 #titulo,#faixa,#carregando{position:absolute;left:0;right:0;text-align:center;font-family:var(--fonte);line-height:1.2;pointer-events:none;
   color:#fbeecb;text-shadow:0 2px 3px #000,0 0 24px #000}
